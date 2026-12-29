@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>404FOUND Line Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --accent: #ffd43b;
@@ -31,11 +34,12 @@
     color: var(--text);
     font: 500 15px/1.55 var(--font-ui);
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
   }
   main {
     max-width: 740px;
     margin: 24px auto;
-    padding: 0 14px 44px;
+    padding: 0 max(14px, env(safe-area-inset-left)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
   }
   .panel {
     background: var(--panel);
@@ -199,7 +203,7 @@
     border-radius: 10px;
     color: #fff;
     padding: 11px 12px;
-    font: 400 15px/1.4 var(--font-mono);
+    font: 400 16px/1.4 var(--font-mono);
     letter-spacing: 0.01em;
     outline: none;
   }
@@ -249,6 +253,41 @@
     font-family: var(--font-mono);
     font-weight: 600;
     font-size: 12.5px;
+  }
+  #copyStatus {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(-50% + 8px));
+    z-index: 999;
+    margin: 0;
+    padding: 10px 18px;
+    max-width: min(92vw, 520px);
+    background: var(--panel);
+    color: var(--text);
+    border: 2px solid var(--teal);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #copyStatus.show {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  #copyStatus.warn {
+    border-color: var(--trial);
+    color: var(--trial);
+  }
+  #copyStatus.error {
+    border-color: var(--danger);
+    color: var(--danger);
   }
   [hidden], canvas[hidden], span[hidden] { display: none !important; }
 
@@ -545,7 +584,7 @@
       <p class="cal-note">Expiry dates, countdowns, and calendar events use your selected timezone. Custom reminder days apply to the .ics download; Google Calendar links open the draft directly so you can set alerts inside Google Calendar.</p>
     </div>
 
-    <div id="copyStatus" class="hint" aria-live="polite" style="margin-bottom:4px;"></div>
+    <div id="copyStatus" aria-live="polite"></div>
     <p class="hint" style="margin-top:0;margin-bottom:12px;">Use the ✱ / ● buttons on Host, Username, and Password to choose what stays masked in the card, text, and PNG image.</p>
 
     <div class="card-frame" id="cardFrame">
@@ -589,6 +628,32 @@ let account = null;
 let lastRawInfo = null;
 let activeTz = DEFAULT_TZ;
 const maskedState = { host: false, username: false, password: false };
+
+let toastTimer = null;
+function showToast(msg, durationMs = 2400, tone = '') {
+  const el = $('copyStatus');
+  if (!el) return;
+  el.classList.remove('warn', 'error');
+  if (!msg) {
+    el.classList.remove('show');
+    el.textContent = '';
+    if (toastTimer) clearTimeout(toastTimer);
+    return;
+  }
+  if (tone === 'warn' || tone === 'error') el.classList.add(tone);
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    toastTimer = setTimeout(() => {
+      if (!el.classList.contains('show')) {
+        el.textContent = '';
+        el.classList.remove('warn', 'error');
+      }
+    }, 200);
+  }, durationMs);
+}
 
 function isValidTz(tz) {
   try {
@@ -1054,7 +1119,7 @@ async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
 $('check').onclick = async () => {
   if ($('check').disabled) return;
   showNotice('');
-  $('copyStatus').textContent = '';
+  showToast('');
   $('calMenu').hidden = true;
   $('result').hidden = true;
   account = null;
@@ -1215,7 +1280,9 @@ function drawCard() {
   const ok = '#38e56b', trial = '#ff9f43', danger = '#ff7b89';
   const c = $('card'), ctx = c.getContext('2d');
   const w = c.width, h = c.height;
-  const fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+  const styles = getComputedStyle(document.documentElement);
+  const fontFamily = styles.getPropertyValue('--font-ui').trim() || 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+  const monoFamily = styles.getPropertyValue('--font-mono').trim() || fontFamily;
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
@@ -1256,7 +1323,7 @@ function drawCard() {
   ctx.clip();
 
   const baseSize = 86;
-  const fontSpec = `900 ${baseSize}px ${fontFamily}`;
+  const fontSpec = `800 ${baseSize}px ${fontFamily}`;
   ctx.font = fontSpec;
 
   const sidePad = 24, colGap = 24;
@@ -1288,10 +1355,10 @@ function drawCard() {
           : '#ffffff';
 
     let valueSize = baseSize;
-    ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    ctx.font = `700 ${valueSize}px ${monoFamily}`;
     while (valueSize > 44 && ctx.measureText(val).width > maxValueW) {
       valueSize -= 2;
-      ctx.font = `900 ${valueSize}px ${fontFamily}`;
+      ctx.font = `700 ${valueSize}px ${monoFamily}`;
     }
 
     if (ctx.measureText(val).width > maxValueW) {
@@ -1344,7 +1411,7 @@ function downloadCardPng() {
   document.body.append(a);
   a.click();
   a.remove();
-  $('copyStatus').textContent = `Downloaded ${filename}.`;
+  showToast(`Downloaded ${filename}.`);
 }
 
 $('copyTxt').onclick = async () => {
@@ -1352,9 +1419,9 @@ $('copyTxt').onclick = async () => {
   $('copyTxt').disabled = true;
   try {
     await navigator.clipboard.writeText(buildSummaryText());
-    $('copyStatus').textContent = 'Text copied.';
+    showToast('Text copied.');
   } catch {
-    $('copyStatus').textContent = 'Clipboard permission denied.';
+    showToast('Clipboard permission denied.', 3000, 'error');
   } finally {
     $('copyTxt').disabled = false;
   }
@@ -1372,10 +1439,10 @@ $('copyPng').onclick = async () => {
       $('card').toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png');
     });
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
-    $('copyStatus').textContent = 'Image copied to clipboard.';
+    showToast('Image copied to clipboard.');
   } catch {
     downloadCardPng();
-    $('copyStatus').textContent = `Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`;
+    showToast(`Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`, 3600, 'warn');
   } finally {
     $('copyPng').disabled = false;
   }
@@ -1462,7 +1529,7 @@ $('calIcs').onclick = () => {
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'subscription-expiry.ics';
+  a.download = `${sanitizeFilePart(account.username || 'subscription')}-expiry.ics`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
@@ -1473,7 +1540,7 @@ $('clear').onclick = () => {
   $('username').value = '';
   $('password').value = '';
   $('busy').textContent = '';
-  $('copyStatus').textContent = '';
+  showToast('');
   showNotice('');
   $('calMenu').hidden = true;
   $('addCalBtn').setAttribute('aria-expanded', 'false');
@@ -1487,6 +1554,9 @@ $('clear').onclick = () => {
 
 initTimezoneSelect();
 renderRecent();
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => { if (account) drawCard(); });
+}
 </script>
 </body>
 </html>
