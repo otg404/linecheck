@@ -407,6 +407,12 @@
   .cal-row {
     display: flex;
     align-items: center;
+    gap: 10px 18px;
+    flex-wrap: wrap;
+  }
+  .cal-field {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
@@ -515,18 +521,22 @@
 
     <div id="calMenu" class="cal-menu" hidden>
       <div class="cal-row">
-        <label for="tzSelect">Timezone:</label>
-        <select id="tzSelect"></select>
+        <div class="cal-field">
+          <label for="tzSelect">Timezone:</label>
+          <select id="tzSelect"></select>
+        </div>
 
-        <label for="calReminderPreset">Reminders:</label>
-        <select id="calReminderPreset">
-          <option value="7,3" selected>7 days & 3 days before</option>
-          <option value="2">2 days before</option>
-          <option value="1">1 day before</option>
-          <option value="none">No reminder</option>
-          <option value="custom">Custom days</option>
-        </select>
-        <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
+        <div class="cal-field">
+          <label for="calReminderPreset">Reminders:</label>
+          <select id="calReminderPreset">
+            <option value="7,3" selected>7 days & 3 days before</option>
+            <option value="2">2 days before</option>
+            <option value="1">1 day before</option>
+            <option value="none">No reminder</option>
+            <option value="custom">Custom days</option>
+          </select>
+          <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
+        </div>
       </div>
       <div class="cal-menu-btns">
         <button id="calGoogle" class="secondary" type="button">Google Calendar (Android / Web)</button>
@@ -601,28 +611,20 @@ function initTimezoneSelect() {
     ? Intl.supportedValuesOf('timeZone')
     : [];
 
-  const commonGroup = document.createElement('optgroup');
-  commonGroup.label = 'Common';
   COMMON_TZS.forEach(([id, label]) => {
     const opt = document.createElement('option');
     opt.value = id;
     opt.textContent = `${label} (${id})`;
-    commonGroup.append(opt);
+    sel.append(opt);
   });
-  sel.append(commonGroup);
 
   const extraIds = allIds.filter(id => !known.has(id));
-  if (extraIds.length) {
-    const allGroup = document.createElement('optgroup');
-    allGroup.label = 'All Timezones';
-    extraIds.forEach(id => {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = id;
-      allGroup.append(opt);
-    });
-    sel.append(allGroup);
-  }
+  extraIds.forEach(id => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = id;
+    sel.append(opt);
+  });
 
   sel.value = activeTz;
   syncTzBadge();
