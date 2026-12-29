@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404FOUND Line Check</title>
+<style>
+  :root {
+    --accent: #ffd43b;
+    --line: #dfb016;
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --bg: #060502;
+    --panel: #0c0a04;
+    --input-bg: #141006;
+    --input-border: #47380d;
+    --text: #fcfaf3;
+    --muted: #a4986c;
+    --ok: #38e56b;
+    --trial: #ff9f43;
+    --danger: #ff7b89;
+    --font-ui: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font: 500 15px/1.55 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 740px;
+    margin: 24px auto;
+    padding: 0 14px 44px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 3px solid var(--line);
+    border-radius: 24px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    margin: 12px 0 0;
+    background: #080602;
+    border: 1px solid var(--input-border);
+    border-bottom: 2px solid var(--line);
+    border-radius: 14px 14px 0 0;
+  }
+  .tab-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px 10px 4px 4px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tab-btn:hover:not(:disabled) {
+    color: var(--text);
+    background: rgba(255, 212, 59, 0.06);
+  }
+  .tab-btn.activeTab {
+    background: var(--input-bg);
+    color: var(--accent);
+    border-color: var(--line);
+    border-bottom-color: var(--input-bg);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .tab-cue {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .mode-box {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    padding: 4px 14px 14px;
+    margin-bottom: 14px;
+  }
+  .mode-box > label:first-child {
+    margin-top: 8px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  button, select {
+    border: 0;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  button:focus-visible, select:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .primary {
+    background: var(--accent);
+    color: #050505;
+  }
+  .primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .secondary {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+  }
+  .secondary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .action-btn {
+    background: #0b1b1a;
+    color: #ccfbf1;
+    border: 1px solid var(--teal);
+  }
+  @media (hover: hover) {
+    .action-btn:hover:not(:disabled) {
+      background: #102a28;
+    }
+  }
+  .action-btn:active:not(:disabled) {
+    background: #133532;
+    transform: scale(0.97);
+  }
+  .cal-cta {
+    background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%);
+    color: #f0fdfa;
+    border: 2px solid #5eead4;
+    box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.25), 0 8px 20px rgba(45, 212, 191, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+  @media (hover: hover) {
+    .cal-cta:hover:not(:disabled) {
+      background: linear-gradient(135deg, #115e59 0%, #0d9488 100%);
+    }
+  }
+  .cal-cta:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  label {
+    display: block;
+    color: var(--accent);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 10px 0 5px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    color: #fff;
+    padding: 11px 12px;
+    font: 400 15px/1.4 var(--font-mono);
+    letter-spacing: 0.01em;
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder {
+    color: rgba(164, 152, 108, 0.72);
+  }
+  select {
+    width: auto;
+    min-height: 38px;
+    padding: 7px 12px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--teal); }
+  textarea {
+    min-height: 118px;
+    resize: vertical;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .hint {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .notice {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 123, 137, 0.55);
+    background: rgba(255, 123, 137, 0.08);
+    color: var(--danger);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    white-space: pre-line;
+  }
+  #busy {
+    color: var(--teal);
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  [hidden], canvas[hidden], span[hidden] { display: none !important; }
+
+  .recent-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--input-border);
+  }
+  .recent-label {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .recent-pill {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    border-radius: 999px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+  }
+  .recent-pill:hover { border-color: var(--teal); }
+  .wipe-btn {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 11px;
+    margin-left: auto;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(255, 123, 137, 0.45);
+    border-radius: 999px;
+  }
+
+  .card-frame {
+    --brand-accent: var(--accent);
+    --brand-line: var(--line);
+    --brand-header-border: var(--teal);
+    --brand-soft: var(--teal-soft);
+    background: var(--bg);
+    border: 3px solid var(--brand-accent);
+    border-radius: 24px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-header {
+    background: var(--bg);
+    border: 2px solid var(--brand-header-border);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14em;
+    color: var(--brand-accent);
+    font-family: var(--font-ui);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    font-size: clamp(24px, 6vw, 40px);
+  }
+  .card-icon {
+    display: inline-block;
+    line-height: 1;
+    margin-right: -0.06em;
+  }
+  .card-brand {
+    display: inline-block;
+    line-height: 1;
+  }
+  .sheet {
+    background: var(--bg);
+    border: 2px solid var(--brand-line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(130px, 31%) 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 2px solid var(--brand-line);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row-label {
+    color: var(--brand-accent);
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: clamp(14px, 2.5vw, 18px);
+    white-space: nowrap;
+  }
+  .row-right {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .row-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(15px, 2.8vw, 20px);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-ok { color: var(--ok); }
+  .status-trial { color: var(--trial); }
+  .status-danger { color: var(--danger); }
+  .countdown-pill {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .mask-toggle {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    background: var(--brand-soft);
+    color: var(--brand-accent);
+    border: 1px solid var(--brand-accent);
+    border-radius: 7px;
+  }
+
+  .cal-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 14px;
+    background: var(--input-bg);
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+  }
+  .cal-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cal-row label {
+    margin: 0;
+    font-size: 11px;
+    color: #ccfbf1;
+  }
+  .cal-custom-days {
+    width: 150px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .cal-menu-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cal-menu button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+  }
+  .cal-note {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .tabs { flex-direction: column; border-radius: 14px; border-bottom-width: 1px; }
+    .tab-btn.activeTab { border-radius: 10px; border-bottom-color: var(--line); }
+    .mode-box { border-top: 1px solid var(--input-border); border-radius: 14px; margin-top: 8px; }
+    .actions button { flex: 1 1 auto; }
+    .row { grid-template-columns: 1fr; gap: 3px; }
+    .row-label { font-size: 11px; letter-spacing: 0.12em; opacity: 0.92; }
+    .row-value { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h2>404FOUND Line Check</h2>
+
+    <div class="tabs" role="tablist" aria-label="Input method">
+      <button id="tabM3u" class="tab-btn activeTab" type="button" role="tab" aria-selected="true" aria-controls="m3uMode">
+        <span>Paste Line Info</span>
+        <span class="tab-cue" aria-hidden="true">▾</span>
+      </button>
+      <button id="tabFields" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="fieldsMode">
+        <span>Enter Separately</span>
+        <span class="tab-cue" aria-hidden="true">▾</span>
+      </button>
+    </div>
+
+    <div id="m3uMode" class="mode-box" role="tabpanel" aria-labelledby="tabM3u">
+      <label for="m3u">Line details</label>
+      <textarea id="m3u" placeholder="Paste the whole message you received (IPTV service, host, user, pass, etc.) — no need to edit it."></textarea>
+    </div>
+
+    <div id="fieldsMode" class="mode-box" role="tabpanel" aria-labelledby="tabFields" hidden>
+      <label for="host">Host / Server URL</label>
+      <input id="host" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="http://example.com:8080">
+      <div class="grid">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="username">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="password">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="check" class="primary" type="button">CHECK STATUS</button>
+      <button id="clear" class="secondary" type="button">CLEAR</button>
+    </div>
+
+    <div id="busy"></div>
+    <div id="notice" class="notice" hidden></div>
+
+    <div id="recentBar" class="recent-bar" hidden>
+      <span class="recent-label">Recent (this tab):</span>
+      <div id="recentList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
+    </div>
+
+    <p class="hint">Runs locally in your browser. Credentials aren't stored on any server, and recent tab shortcuts clear when you close this tab.</p>
+  </section>
+
+  <section class="panel" id="result" hidden>
+    <div class="actions" style="margin-top:0;">
+      <button class="action-btn" id="copyTxt" type="button">COPY TEXT</button>
+      <button class="action-btn" id="copyPng" type="button">COPY IMAGE</button>
+      <button class="action-btn" id="downloadPng" type="button">DOWNLOAD IMAGE</button>
+      <button class="cal-cta" id="addCalBtn" type="button" aria-expanded="false" hidden>
+        <span>📅 ADD TO CALENDAR</span>
+      </button>
+    </div>
+
+    <div id="calMenu" class="cal-menu" hidden>
+      <div class="cal-row">
+        <label for="tzSelect">Timezone:</label>
+        <select id="tzSelect"></select>
+
+        <label for="calReminderPreset">Reminders:</label>
+        <select id="calReminderPreset">
+          <option value="7,3" selected>7 days & 3 days before</option>
+          <option value="2">2 days before</option>
+          <option value="1">1 day before</option>
+          <option value="none">No reminder</option>
+          <option value="custom">Custom days</option>
+        </select>
+        <input id="calCustomDays" class="cal-custom-days" type="text" placeholder="e.g. 10, 5, 1" hidden>
+      </div>
+      <div class="cal-menu-btns">
+        <button id="calGoogle" class="secondary" type="button">Google Calendar (Android / Web)</button>
+        <button id="calIcs" class="primary" type="button">Download Apple / iOS / Outlook (.ics)</button>
+      </div>
+      <p class="cal-note">Expiry dates, countdowns, and calendar events use your selected timezone. Custom reminder days apply to the .ics download; Google Calendar links open the draft directly so you can set alerts inside Google Calendar.</p>
+    </div>
+
+    <div id="copyStatus" class="hint" aria-live="polite" style="margin-bottom:4px;"></div>
+    <p class="hint" style="margin-top:0;margin-bottom:12px;">Use the ✱ / ● buttons on Host, Username, and Password to choose what stays masked in the card, text, and PNG image.</p>
+
+    <div class="card-frame" id="cardFrame">
+      <div id="cardHeader" class="card-header">
+        <span id="cardIcon" class="card-icon" hidden></span>
+        <span id="cardBrand" class="card-brand">LINE STATUS</span>
+      </div>
+      <div class="sheet"><div id="resultRows"></div></div>
+    </div>
+    <canvas id="card" width="1280" height="1120" hidden></canvas>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEFAULT_TZ = 'America/Los_Angeles';
+const TZ_STORAGE_KEY = 'f404_user_tz_v1';
+const SESSION_KEY = 'f404_recent_checks_v1';
+const REQUEST_TIMEOUT_MS = 12000;
+
+const COMMON_TZS = [
+  ['America/Los_Angeles', 'US Pacific (PST/PDT)'],
+  ['America/Denver', 'US Mountain (MST/MDT)'],
+  ['America/Chicago', 'US Central (CST/CDT)'],
+  ['America/New_York', 'US Eastern (EST/EDT)'],
+  ['America/Anchorage', 'US Alaska'],
+  ['Pacific/Honolulu', 'US Hawaii'],
+  ['America/Vancouver', 'Canada Pacific'],
+  ['America/Edmonton', 'Canada Mountain'],
+  ['America/Winnipeg', 'Canada Central'],
+  ['America/Toronto', 'Canada Eastern'],
+  ['America/Halifax', 'Canada Atlantic'],
+  ['America/St_Johns', 'Canada Newfoundland'],
+  ['Europe/London', 'UK (GMT/BST)'],
+  ['Europe/Berlin', 'Central Europe'],
+  ['UTC', 'UTC']
+];
+
+let mode = 'm3u';
+let account = null;
+let lastRawInfo = null;
+let activeTz = DEFAULT_TZ;
+const maskedState = { host: false, username: false, password: false };
+
+function isValidTz(tz) {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function initTimezoneSelect() {
+  const sel = $('tzSelect');
+  const saved = (() => {
+    try { return localStorage.getItem(TZ_STORAGE_KEY) || ''; } catch { return ''; }
+  })();
+  activeTz = isValidTz(saved) ? saved : DEFAULT_TZ;
+
+  const known = new Set(COMMON_TZS.map(([id]) => id));
+  const allIds = typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('timeZone')
+    : [];
+
+  const commonGroup = document.createElement('optgroup');
+  commonGroup.label = 'Common';
+  COMMON_TZS.forEach(([id, label]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = `${label} (${id})`;
+    commonGroup.append(opt);
+  });
+  sel.append(commonGroup);
+
+  const extraIds = allIds.filter(id => !known.has(id));
+  if (extraIds.length) {
+    const allGroup = document.createElement('optgroup');
+    allGroup.label = 'All Timezones';
+    extraIds.forEach(id => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = id;
+      allGroup.append(opt);
+    });
+    sel.append(allGroup);
+  }
+
+  sel.value = activeTz;
+  syncTzBadge();
+
+  sel.onchange = () => {
+    if (!isValidTz(sel.value)) return;
+    activeTz = sel.value;
+    try { localStorage.setItem(TZ_STORAGE_KEY, activeTz); } catch {}
+    syncTzBadge();
+    if (account && lastRawInfo) {
+      const expSec = account.expSec;
+      account.created = fmtDate(lastRawInfo.created_at);
+      account.expiry = fmtDate(expSec);
+      account.status = computeStatus(lastRawInfo, expSec);
+      render();
+    }
+  };
+}
+
+function syncTzBadge() {
+  const badge = $('calBadge');
+  if (!badge) return;
+  const shortName = new Intl.DateTimeFormat('en-US', {
+    timeZone: activeTz,
+    timeZoneName: 'short'
+  }).formatToParts(new Date()).find(p => p.type === 'timeZoneName')?.value || activeTz;
+  badge.textContent = shortName;
+}
+
+const BRAND_THEMES = {
+  otg: {
+    icon: '🛡️',
+    name: 'OTG',
+    label: '🛡️ OTG',
+    accent: '#ffd43b',
+    line: '#dfb016',
+    headerBorder: '#ffd43b',
+    soft: 'rgba(255, 212, 59, 0.14)'
+  },
+  synergy: {
+    icon: '🌀',
+    name: 'Synergy',
+    label: '🌀 Synergy',
+    accent: '#2dd4bf',
+    line: '#149e8d',
+    headerBorder: '#67e8f9',
+    soft: 'rgba(45, 212, 191, 0.14)'
+  },
+  unicron: {
+    icon: '💫',
+    name: 'uNiCRoN',
+    label: '💫 uNiCRoN',
+    accent: '#ff4d5a',
+    line: '#b91c2c',
+    headerBorder: '#ff7b89',
+    soft: 'rgba(255, 77, 90, 0.16)'
+  },
+  phantom: {
+    icon: '🔅',
+    name: 'Phantom',
+    label: '🔅 Phantom',
+    accent: '#e2e8f0',
+    line: '#94a3b8',
+    headerBorder: '#cbd5e1',
+    soft: 'rgba(226, 232, 240, 0.14)'
+  },
+  default: {
+    icon: '',
+    name: 'LINE STATUS',
+    label: 'LINE STATUS',
+    accent: '#ffd43b',
+    line: '#dfb016',
+    headerBorder: '#2dd4bf',
+    soft: 'rgba(45, 212, 191, 0.14)'
+  }
+};
+
+const BRAND_HOST_RULES = [
+  { brand: 'otg', patterns: ['*otg*', '*offthegrid*', '*bp-v2*', '*darkfiber*', '*zero-day*', '*404grid*'] },
+  { brand: 'synergy', patterns: ['*synergy*', '*aether-black*', '*havoc-app*'] },
+  { brand: 'unicron', patterns: ['*unicron*', '*silvermist*', '*tvforanyone*', '*zorvia*'] },
+  { brand: 'phantom', patterns: ['*sancmircdn*', '*silksurfer*', '*veiltheworld*'] }
+];
+
+function extractHostTarget(rawHost) {
+  const s = String(rawHost || '').trim().toLowerCase();
+  if (!s) return '';
+  try {
+    const u = new URL(s.includes('://') ? s : `http://${s}`);
+    return `${u.hostname}${u.pathname}`.replace(/\/+$/, '');
+  } catch {
+    return s.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  }
+}
+
+function wildcardToRegex(pattern) {
+  const escaped = String(pattern || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*');
+  return new RegExp(`^${escaped}$`, 'i');
+}
+
+function matchesRulePattern(target, pattern) {
+  const p = String(pattern || '').trim().toLowerCase();
+  if (!p) return false;
+  if (p.includes('*')) {
+    const re = wildcardToRegex(p);
+    const hostOnly = target.split('/')[0];
+    return re.test(target) || re.test(hostOnly);
+  }
+  return target.includes(p);
+}
+
+function getBrandTheme(rawHost) {
+  const target = extractHostTarget(rawHost);
+  if (!target) return BRAND_THEMES.default;
+
+  for (const rule of BRAND_HOST_RULES) {
+    if (rule.patterns.some(pat => matchesRulePattern(target, pat))) {
+      return BRAND_THEMES[rule.brand] || BRAND_THEMES.default;
+    }
+  }
+  return BRAND_THEMES.default;
+}
+
+const rows = [
+  ['host', 'Host'],
+  ['username', 'Username'],
+  ['password', 'Password'],
+  ['connections', 'Connections'],
+  ['status', 'Status'],
+  ['created', 'Created'],
+  ['expiry', 'Expiry']
+];
+
+const canvasLabels = {
+  username: 'User',
+  password: 'Pass',
+  connections: 'Conns'
+};
+
+function setMode(next) {
+  mode = next;
+  const isM3u = next === 'm3u';
+  $('m3uMode').hidden = !isM3u;
+  $('fieldsMode').hidden = isM3u;
+  $('tabM3u').className = isM3u ? 'tab-btn activeTab' : 'tab-btn';
+  $('tabFields').className = !isM3u ? 'tab-btn activeTab' : 'tab-btn';
+  $('tabM3u').setAttribute('aria-selected', String(isM3u));
+  $('tabFields').setAttribute('aria-selected', String(!isM3u));
+}
+$('tabM3u').onclick = () => setMode('m3u');
+$('tabFields').onclick = () => setMode('fields');
+
+function defaultSchemeForInput() {
+  return window.location.protocol === 'http:' ? 'http://' : 'https://';
+}
+
+function normalizeHost(raw) {
+  const t = String(raw || '').trim().replace(/\/+$/, '');
+  if (!t) return '';
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(t);
+  try {
+    const u = new URL(hasScheme ? t : `${defaultSchemeForInput()}${t}`);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.origin;
+  } catch {
+    return '';
+  }
+}
+
+function parseExpiryLine(raw) {
+  const m = raw.match(/(?:^|[\r\n])\s*(?:\*\*)?(?:expiry|exp(?:ires?(?:\s+on)?)?)(?:\*\*)?\s*[:=]\s*(?:\*\*)?([^\r\n*]+)(?:\*\*)?/i);
+  if (!m) return null;
+  const val = m[1].trim();
+  const parsedMs = Date.parse(/(?:UTC|PST|PDT|EST|EDT|Z)/i.test(val) ? val : `${val} UTC`);
+  if (!Number.isFinite(parsedMs) || parsedMs <= 0) return null;
+  return Math.floor(parsedMs / 1000);
+}
+
+function parseInput() {
+  if (mode === 'fields') {
+    return {
+      host: normalizeHost($('host').value),
+      username: $('username').value.trim(),
+      password: $('password').value.trim(),
+      fallbackExpSec: null
+    };
+  }
+  const raw = $('m3u').value.trim();
+  const fallbackExpSec = parseExpiryLine(raw);
+
+  const urlMatch = raw.match(/https?:\/\/[^\s<>"']+/i);
+  if (urlMatch) {
+    try {
+      const u = new URL(urlMatch[0]);
+      if (u.searchParams.has('username') || u.searchParams.has('password')) {
+        return {
+          host: u.origin,
+          username: u.searchParams.get('username') || '',
+          password: u.searchParams.get('password') || '',
+          fallbackExpSec
+        };
+      }
+    } catch {}
+  }
+
+  const pick = (keys) => {
+    const m = raw.match(new RegExp(`(?:^|[\\r\\n])\\s*(?:\\*\\*)?(?:${keys.join('|')})(?:\\*\\*)?\\s*[:=]\\s*(?:\\*\\*)?([^\\r\\n*]+)(?:\\*\\*)?`, 'i'));
+    return m ? m[1].trim() : '';
+  };
+
+  const urlVal = normalizeHost(pick(['url', 'host', 'server', 'dns', 'portal']));
+  const userVal = pick(['username', 'user', 'login']);
+  const passVal = pick(['password', 'pass', 'pwd']);
+  if (urlVal || userVal || passVal) {
+    return { host: urlVal, username: userVal, password: passVal, fallbackExpSec };
+  }
+
+  const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if (lines.length >= 3 && normalizeHost(lines[0])) {
+    return { host: normalizeHost(lines[0]), username: lines[1], password: lines[2], fallbackExpSec };
+  }
+  return { host: '', username: '', password: '', fallbackExpSec };
+}
+
+function detectCopyBrand(rawHost) {
+  return getBrandTheme(rawHost).label;
+}
+
+function tzDateParts(sec, tz = activeTz) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(new Date(sec * 1000)).map(p => [p.type, p.value]));
+  return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+}
+
+function fmtDate(sec) {
+  const n = Number(sec);
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  const { y, m, d } = tzDateParts(n);
+  return `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}`;
+}
+
+function daysUntilExp(expSec) {
+  if (!Number.isFinite(expSec) || expSec <= 0) return null;
+  const exp = tzDateParts(expSec);
+  const now = tzDateParts(Math.floor(Date.now() / 1000));
+  return Math.floor(
+    (Date.UTC(exp.y, exp.m - 1, exp.d) - Date.UTC(now.y, now.m - 1, now.d)) / 86400000
+  );
+}
+
+function daysInMonthUtc(year, month1Based) {
+  return new Date(Date.UTC(year, month1Based, 0)).getUTCDate();
+}
+
+function formatYmdBreakdown(startParts, endParts) {
+  let y = endParts.y - startParts.y;
+  let m = endParts.m - startParts.m;
+  let d = endParts.d - startParts.d;
+
+  if (d < 0) {
+    const prevMonth = endParts.m === 1 ? 12 : endParts.m - 1;
+    const prevYear = endParts.m === 1 ? endParts.y - 1 : endParts.y;
+    d += daysInMonthUtc(prevYear, prevMonth);
+    m -= 1;
+  }
+  if (m < 0) {
+    m += 12;
+    y -= 1;
+  }
+
+  const parts = [];
+  if (y > 0) parts.push(`${y} ${y === 1 ? 'yr' : 'yrs'}`);
+  if (m > 0) parts.push(`${m} ${m === 1 ? 'mo' : 'mos'}`);
+  if (d > 0) parts.push(`${d} ${d === 1 ? 'day' : 'days'}`);
+  return parts.join(', ');
+}
+
+function countdownLabel(expSec) {
+  const days = daysUntilExp(expSec);
+  if (days === null) return '';
+  if (days === 0) return 'Expires today';
+
+  const exp = tzDateParts(expSec);
+  const now = tzDateParts(Math.floor(Date.now() / 1000));
+
+  if (days > 0) {
+    const span = formatYmdBreakdown(now, exp);
+    return span ? `${span} left` : 'Expires today';
+  }
+  const span = formatYmdBreakdown(exp, now);
+  return span ? `Expired ${span} ago` : 'Expired today';
+}
+
+function computeStatus(info, expSec) {
+  const raw = String(info?.status || '').trim().toLowerCase();
+  if (raw === 'expired') return 'EXPIRED';
+  if (String(info?.is_trial) === '1' || info?.is_trial === true) return 'TRIAL';
+  const days = daysUntilExp(expSec);
+  if (days !== null) {
+    if (days < 0) return 'EXPIRED';
+    if (days <= 7) return days === 0 ? 'EXPIRING TODAY' : `EXPIRING in ${days} ${days === 1 ? 'day' : 'days'}`;
+  }
+  return raw ? raw.toUpperCase() : '—';
+}
+
+function formatDisplayHost(rawHost) {
+  const trimmed = String(rawHost || '').trim();
+  if (!trimmed || trimmed === '—') return '—';
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
+  try {
+    const u = new URL(hasScheme ? trimmed : `${defaultSchemeForInput()}${trimmed}`);
+    return u.origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
+function displayVal(k) {
+  if (k === 'connections') return `${account.active || '—'} / ${account.max || '—'}`;
+  if (k === 'host') return maskedState.host ? '••••••••' : formatDisplayHost(account.host);
+  const v = account[k] || '—';
+  if (k === 'username') return maskedState.username ? '••••••••' : v;
+  if (k === 'password') return maskedState.password ? '••••••••' : v;
+  return v;
+}
+
+function showNotice(msg) {
+  $('notice').textContent = msg;
+  $('notice').hidden = !msg;
+}
+
+function sanitizeFilePart(str, fallback = 'line') {
+  const cleaned = String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  return cleaned || fallback;
+}
+
+function getCardFilename() {
+  if (!account) return 'line-status.png';
+  const theme = getBrandTheme(account.host);
+  const brand = sanitizeFilePart(theme.name === 'LINE STATUS' ? 'line' : theme.name, 'line');
+  const user = maskedState.username ? 'masked' : sanitizeFilePart(account.username, 'user');
+  return `${brand}-${user}-status.png`;
+}
+
+function loadRecent() {
+  try {
+    const arr = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveRecent(entry) {
+  const list = loadRecent().filter(x => !(x.host === entry.host && x.username === entry.username));
+  list.unshift(entry);
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(list.slice(0, 5))); } catch {}
+  renderRecent();
+}
+
+function renderRecent() {
+  const list = loadRecent();
+  $('recentList').replaceChildren();
+  $('recentBar').hidden = list.length === 0;
+  list.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'recent-pill';
+    const b = getBrandTheme(item.host).label;
+    btn.textContent = `${b} · ${item.username}`;
+    btn.onclick = () => {
+      setMode('fields');
+      $('host').value = item.host;
+      $('username').value = item.username;
+      $('password').value = item.password;
+      $('check').click();
+    };
+    $('recentList').append(btn);
+  });
+}
+
+$('wipeRecent').onclick = () => {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+  renderRecent();
+};
+
+function buildCandidates(baseHost) {
+  const candidates = [];
+  const add = (u) => { if (u && !candidates.includes(u)) candidates.push(u); };
+  const cleaned = normalizeHost(baseHost);
+  if (!cleaned) return candidates;
+
+  add(cleaned);
+
+  try {
+    const u = new URL(cleaned);
+    const portSuffix = u.port ? `:${u.port}` : '';
+    if (window.location.protocol === 'https:' && u.protocol === 'http:') {
+      add(`https://${u.hostname}${portSuffix}`);
+    }
+  } catch {}
+
+  return candidates;
+}
+
+async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+$('check').onclick = async () => {
+  if ($('check').disabled) return;
+  showNotice('');
+  $('copyStatus').textContent = '';
+  $('calMenu').hidden = true;
+  $('result').hidden = true;
+  account = null;
+  lastRawInfo = null;
+
+  const { host, username, password, fallbackExpSec } = parseInput();
+  if (!host || !username || !password) {
+    showNotice('Host/URL, username, and password are all required.');
+    return;
+  }
+
+  $('check').disabled = true;
+  const origCheckText = $('check').textContent;
+  $('check').textContent = 'CHECKING...';
+  $('busy').textContent = 'Checking status...';
+
+  const candidates = buildCandidates(host);
+  let data = null;
+  let resolvedHost = host;
+  let lastError = null;
+
+  try {
+    for (const candidateHost of candidates) {
+      const apiUrl = `${candidateHost}/player_api.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+      try {
+        const res = await fetchWithTimeout(apiUrl);
+        if (res.status === 401 || res.status === 403) throw new Error(`auth:${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
+        resolvedHost = candidateHost;
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+        if (String(err?.message).startsWith('auth:')) break;
+      }
+    }
+
+    if (!data) throw lastError || new Error('empty response');
+    const info = data?.user_info;
+    if (!info) throw new Error('empty response');
+    lastRawInfo = info;
+
+    const apiExp = Number(info.exp_date);
+    const expSec = (Number.isFinite(apiExp) && apiExp > 0) ? apiExp : fallbackExpSec;
+
+    account = {
+      host: resolvedHost,
+      username,
+      password,
+      active: info.active_cons ?? '—',
+      max: info.max_connections ?? '—',
+      status: computeStatus(info, expSec),
+      created: fmtDate(info.created_at),
+      expiry: fmtDate(expSec),
+      expSec: Number.isFinite(expSec) && expSec > 0 ? expSec : null
+    };
+    saveRecent({ host: resolvedHost, username, password });
+    render();
+    $('busy').textContent = resolvedHost !== host
+      ? `Live check passed on ${resolvedHost} (fallback from ${host})`
+      : '';
+  } catch (err) {
+    $('busy').textContent = '';
+    let detail = '';
+    const isMixedContent = window.location.protocol === 'https:' && /^http:\/\//i.test(host);
+    if (err?.name === 'AbortError') {
+      detail = 'Request timed out. The server may be slow or unreachable.';
+    } else if (String(err?.message).startsWith('auth:')) {
+      detail = `Authentication rejected (${err.message.replace('auth:', 'HTTP ')}). Double-check your username and password.`;
+    } else if (err instanceof TypeError) {
+      detail = isMixedContent
+        ? 'Blocked by browser mixed-content policy: this page is HTTPS, so browsers block direct fetch() calls to HTTP hosts. Open this HTML over HTTP (or local file/dev server) or proxy requests through an HTTPS endpoint you control.'
+        : 'Blocked by browser security (CORS) or network error. Check Access-Control-Allow-Origin on the server or test via a proxy.';
+    } else {
+      detail = `Could not verify live status (${err?.message || 'unknown error'}).`;
+    }
+    showNotice(detail);
+  } finally {
+    $('check').disabled = false;
+    $('check').textContent = origCheckText;
+  }
+};
+
+function applyBrandThemeToDom(theme) {
+  const frame = $('cardFrame');
+  frame.style.setProperty('--brand-accent', theme.accent);
+  frame.style.setProperty('--brand-line', theme.line);
+  frame.style.setProperty('--brand-header-border', theme.headerBorder);
+  frame.style.setProperty('--brand-soft', theme.soft);
+}
+
+function render() {
+  const theme = getBrandTheme(account.host);
+  applyBrandThemeToDom(theme);
+  $('cardIcon').textContent = theme.icon;
+  $('cardIcon').hidden = !theme.icon;
+  $('cardBrand').textContent = theme.name;
+  $('resultRows').replaceChildren();
+
+  rows.forEach(([k, label]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const lbl = document.createElement('div');
+    lbl.className = 'row-label';
+    lbl.textContent = label;
+
+    const right = document.createElement('div');
+    right.className = 'row-right';
+    const val = document.createElement('div');
+    val.className = 'row-value';
+    val.textContent = displayVal(k);
+    if (k === 'status') {
+      const st = account.status.toLowerCase();
+      if (st === 'active') val.classList.add('status-ok');
+      else if (st === 'trial' || st.startsWith('expiring')) val.classList.add('status-trial');
+      else if (st === 'expired') val.classList.add('status-danger');
+    }
+    right.append(val);
+
+    if (k === 'expiry' && account.expSec) {
+      const days = daysUntilExp(account.expSec);
+      const pill = document.createElement('span');
+      pill.className = 'countdown-pill';
+      pill.textContent = countdownLabel(account.expSec);
+      if (days < 0) pill.classList.add('status-danger');
+      else if (days <= 7) pill.classList.add('status-trial');
+      else pill.classList.add('status-ok');
+      right.append(pill);
+    }
+
+    if (['host', 'username', 'password'].includes(k)) {
+      const btn = document.createElement('button');
+      btn.className = 'mask-toggle';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Toggle ${label} mask`);
+      btn.setAttribute('aria-pressed', String(maskedState[k]));
+      btn.textContent = maskedState[k] ? '●' : '✱';
+      btn.onclick = () => {
+        maskedState[k] = !maskedState[k];
+        render();
+      };
+      right.append(btn);
+    }
+    row.append(lbl, right);
+    $('resultRows').append(row);
+  });
+
+  $('addCalBtn').hidden = !account.expSec;
+  $('result').hidden = false;
+  drawCard();
+}
+
+function drawCard() {
+  if (!account) return;
+  const theme = getBrandTheme(account.host);
+  const accent = theme.accent, line = theme.line, headerBorder = theme.headerBorder, bg = '#060502';
+  const ok = '#38e56b', trial = '#ff9f43', danger = '#ff7b89';
+  const c = $('card'), ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const pad = 16, headerH = 168, gap = 16;
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = headerBorder;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, w - pad * 2, headerH, 28);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 108px ${fontFamily}`;
+  ctx.fillStyle = accent;
+  const headerY = pad + headerH / 2 + 3;
+  if (theme.icon) {
+    const iconGap = 14;
+    const iconW = ctx.measureText(theme.icon).width;
+    const nameW = ctx.measureText(theme.name).width;
+    const totalW = iconW + iconGap + nameW;
+    const startX = (w - totalW) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillText(theme.icon, startX, headerY);
+    ctx.fillText(theme.name, startX + iconW + iconGap, headerY);
+  } else {
+    ctx.textAlign = 'center';
+    ctx.fillText(theme.name, w / 2, headerY);
+  }
+
+  const bodyTop = pad + headerH + gap;
+  const bodyH = h - bodyTop - pad;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
+  ctx.clip();
+
+  const baseSize = 86;
+  const fontSpec = `900 ${baseSize}px ${fontFamily}`;
+  ctx.font = fontSpec;
+
+  const sidePad = 24, colGap = 24;
+  const labelX = pad + sidePad;
+  const drawRows = rows.map(([k, label]) => [k, canvasLabels[k] || label]);
+  const maxLabelW = Math.max(...drawRows.map(([, label]) => ctx.measureText(label).width));
+  const valueX = Math.ceil(labelX + maxLabelW + colGap);
+  const rightEdge = w - pad - sidePad;
+  const maxValueW = rightEdge - valueX;
+  const rowH = bodyH / drawRows.length;
+
+  drawRows.forEach(([k, label], i) => {
+    const y = bodyTop + i * rowH;
+    let val = String(displayVal(k));
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = fontSpec;
+    ctx.fillStyle = accent;
+    ctx.fillText(label, labelX, y + rowH / 2);
+
+    const st = k === 'status' ? account.status.toLowerCase() : '';
+    ctx.fillStyle = st === 'active'
+      ? ok
+      : (st === 'trial' || st.startsWith('expiring'))
+        ? trial
+        : st === 'expired'
+          ? danger
+          : '#ffffff';
+
+    let valueSize = baseSize;
+    ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    while (valueSize > 44 && ctx.measureText(val).width > maxValueW) {
+      valueSize -= 2;
+      ctx.font = `900 ${valueSize}px ${fontFamily}`;
+    }
+
+    if (ctx.measureText(val).width > maxValueW) {
+      while (val.length > 1 && ctx.measureText(val + '…').width > maxValueW) {
+        val = val.slice(0, -1);
+      }
+      val += '…';
+    }
+
+    ctx.fillText(val, valueX, y + rowH / 2);
+
+    if (i < drawRows.length - 1) {
+      ctx.fillStyle = line;
+      ctx.fillRect(pad, y + rowH - 2, w - pad * 2, 3);
+    }
+  });
+
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(pad, bodyTop, w - pad * 2, bodyH, 28);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.roundRect(3, 3, w - 6, h - 6, 32);
+  ctx.stroke();
+}
+
+function buildSummaryText() {
+  const brand = detectCopyBrand(account.host);
+  const boldFields = new Set(['status', 'expiry']);
+  const body = rows.map(([k, l]) => {
+    const v = displayVal(k);
+    const extra = (k === 'expiry' && account.expSec) ? ` (${countdownLabel(account.expSec)})` : '';
+    return `${l}: ${boldFields.has(k) ? `**${v}**` : v}${extra}`;
+  }).join('\n');
+  return `**${brand}**\n${body}`;
+}
+
+function downloadCardPng() {
+  if (!account) return;
+  drawCard();
+  const filename = getCardFilename();
+  const a = document.createElement('a');
+  a.href = $('card').toDataURL('image/png');
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  $('copyStatus').textContent = `Downloaded ${filename}.`;
+}
+
+$('copyTxt').onclick = async () => {
+  if (!account || $('copyTxt').disabled) return;
+  $('copyTxt').disabled = true;
+  try {
+    await navigator.clipboard.writeText(buildSummaryText());
+    $('copyStatus').textContent = 'Text copied.';
+  } catch {
+    $('copyStatus').textContent = 'Clipboard permission denied.';
+  } finally {
+    $('copyTxt').disabled = false;
+  }
+};
+
+$('copyPng').onclick = async () => {
+  if (!account || $('copyPng').disabled) return;
+  $('copyPng').disabled = true;
+  try {
+    drawCard();
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+      throw new Error('ClipboardItem unsupported');
+    }
+    const blobPromise = new Promise((resolve, reject) => {
+      $('card').toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png');
+    });
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+    $('copyStatus').textContent = 'Image copied to clipboard.';
+  } catch {
+    downloadCardPng();
+    $('copyStatus').textContent = `Clipboard image blocked on this browser—downloaded ${getCardFilename()} instead.`;
+  } finally {
+    $('copyPng').disabled = false;
+  }
+};
+
+$('downloadPng').onclick = downloadCardPng;
+
+$('addCalBtn').onclick = () => {
+  const nextHidden = !$('calMenu').hidden;
+  $('calMenu').hidden = nextHidden;
+  $('addCalBtn').setAttribute('aria-expanded', String(!nextHidden));
+};
+
+$('calReminderPreset').onchange = () => {
+  $('calCustomDays').hidden = $('calReminderPreset').value !== 'custom';
+  if (!$('calCustomDays').hidden) $('calCustomDays').focus();
+};
+
+function getReminderDays() {
+  const preset = $('calReminderPreset').value;
+  if (preset === 'none') return [];
+  const rawList = preset === 'custom'
+    ? $('calCustomDays').value.split(',')
+    : preset.split(',');
+  return [...new Set(
+    rawList
+      .map(s => Math.round(Number(s.trim())))
+      .filter(n => Number.isFinite(n) && n >= 0 && n <= 365)
+  )].sort((a, b) => b - a);
+}
+
+function calDates(expSec) {
+  const { y, m, d } = tzDateParts(expSec);
+  const s = `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+  const n = new Date(Date.UTC(y, m - 1, d + 1));
+  const e = `${n.getUTCFullYear()}${String(n.getUTCMonth() + 1).padStart(2, '0')}${String(n.getUTCDate()).padStart(2, '0')}`;
+  return { s, e };
+}
+
+function calDetails() {
+  const hostOut = maskedState.host ? '••••••••' : formatDisplayHost(account.host);
+  const userOut = maskedState.username ? '••••••••' : account.username;
+  return `Host: ${hostOut}\nUsername: ${userOut}\nStatus: ${account.status}\nTimezone: ${activeTz}`;
+}
+
+$('calGoogle').onclick = () => {
+  if (!account?.expSec) return;
+  const { s, e } = calDates(account.expSec);
+  const title = `${detectCopyBrand(account.host)} Expires`;
+  window.open(
+    `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e}&details=${encodeURIComponent(calDetails())}`,
+    '_blank',
+    'noopener,noreferrer'
+  );
+};
+
+$('calIcs').onclick = () => {
+  if (!account?.expSec) return;
+  const { s, e } = calDates(account.expSec);
+  const brand = detectCopyBrand(account.host);
+  const desc = calDetails().replace(/\n/g, '\\n');
+  const days = getReminderDays();
+  const alarms = days.flatMap(d => [
+    'BEGIN:VALARM',
+    `TRIGGER:-P${d}D`,
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${brand} expires in ${d} ${d === 1 ? 'day' : 'days'}`,
+    'END:VALARM'
+  ]);
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//404FOUND//Line Check//EN',
+    'BEGIN:VEVENT',
+    `UID:${Date.now()}@404found-status`,
+    `DTSTART;VALUE=DATE:${s}`,
+    `DTEND;VALUE=DATE:${e}`,
+    `SUMMARY:${brand} Expires`,
+    `DESCRIPTION:${desc}`,
+    ...alarms,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'subscription-expiry.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('clear').onclick = () => {
+  $('m3u').value = '';
+  $('host').value = '';
+  $('username').value = '';
+  $('password').value = '';
+  $('busy').textContent = '';
+  $('copyStatus').textContent = '';
+  showNotice('');
+  $('calMenu').hidden = true;
+  $('addCalBtn').setAttribute('aria-expanded', 'false');
+  $('result').hidden = true;
+  maskedState.host = false;
+  maskedState.username = false;
+  maskedState.password = false;
+  account = null;
+  lastRawInfo = null;
+};
+
+initTimezoneSelect();
+renderRecent();
+</script>
+</body>
+</html>
