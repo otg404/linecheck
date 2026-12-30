@@ -1575,13 +1575,13 @@ function drawCard() {
   const fontSpec = `800 ${baseSize}px ${fontFamily}`;
   ctx.font = fontSpec;
 
-  const sidePad = 24, colGap = 24;
+  const sidePad = 24, colGap = 24, minGap = 20;
   const labelX = pad + sidePad;
   const drawRows = rows.map(([k, label]) => [k, canvasLabels[k] || label]);
-  const maxLabelW = Math.max(...drawRows.map(([, label]) => ctx.measureText(label).width));
-  const valueX = Math.ceil(labelX + maxLabelW + colGap);
+  const labelWidths = new Map(drawRows.map(([k, label]) => [k, ctx.measureText(label).width]));
+  const maxLabelW = Math.max(...labelWidths.values());
+  const defaultValueX = Math.ceil(labelX + maxLabelW + colGap);
   const rightEdge = w - pad - sidePad;
-  const maxValueW = rightEdge - valueX;
   const rowH = bodyH / drawRows.length;
 
   drawRows.forEach(([k, label], i) => {
@@ -1603,11 +1603,30 @@ function drawCard() {
           ? danger
           : '#ffffff';
 
+    // Allow long values (like Host URLs) to shift left into unused label space while keeping a safe gap from this row's label.
+    const labelRight = labelX + (labelWidths.get(k) || maxLabelW);
+    const minValueX = Math.ceil(labelRight + minGap);
+    let valueX = defaultValueX;
+    let maxValueW = rightEdge - valueX;
+
     let valueSize = baseSize;
     ctx.font = `700 ${valueSize}px ${monoFamily}`;
+    let measuredW = ctx.measureText(val).width;
+
+    if (measuredW > maxValueW && minValueX < defaultValueX) {
+      const shiftedX = Math.max(minValueX, rightEdge - measuredW);
+      valueX = Math.min(defaultValueX, shiftedX);
+      maxValueW = rightEdge - valueX;
+    }
+
     while (valueSize > 44 && ctx.measureText(val).width > maxValueW) {
       valueSize -= 2;
       ctx.font = `700 ${valueSize}px ${monoFamily}`;
+      measuredW = ctx.measureText(val).width;
+      if (measuredW > maxValueW && minValueX < valueX) {
+        valueX = Math.max(minValueX, rightEdge - measuredW);
+        maxValueW = rightEdge - valueX;
+      }
     }
 
     if (ctx.measureText(val).width > maxValueW) {
