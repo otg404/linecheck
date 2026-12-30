@@ -548,6 +548,81 @@
     display: block;
   }
 
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    min-height: 32px;
+    padding: 4px 11px;
+    font-size: 11px;
+    border-radius: 999px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+  }
+  .mini-btn:hover:not(:disabled) { border-color: var(--teal); }
+  .mini-btn.active {
+    background: var(--teal-soft);
+    color: #ccfbf1;
+    border-color: var(--teal);
+  }
+  .checked-stamp {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .landing-invite {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+  }
+  .landing-invite-text {
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .landing-invite-text a {
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .qr-fallback {
+    flex: 0 0 148px;
+    width: 148px;
+    min-height: 84px;
+    padding: 10px;
+    background: var(--input-bg);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .row-value.conn-full { color: var(--trial); }
   .cal-note {
     font-family: var(--font-ui);
     font-size: 11px;
@@ -619,7 +694,14 @@
       <button id="wipeRecent" class="wipe-btn" type="button">Wipe</button>
     </div>
 
-    <p class="hint">Runs locally in your browser. Credentials aren't stored on any server, and recent tab shortcuts clear when you close this tab.</p>
+    <p class="hint">Runs locally in your browser. Credentials aren't stored on any server. Press <strong>Ctrl/Cmd + Enter</strong> to check.</p>
+
+    <div class="landing-invite">
+      <div class="landing-invite-text">
+        Invite friends &amp; family: <a href="https://discord.gg/Hgect9NTZ2" target="_blank" rel="noopener noreferrer">discord.gg/Hgect9NTZ2</a> · Earn renewal credits
+      </div>
+      <button id="copyDiscordTopBtn" class="mini-btn" type="button">Copy Invite</button>
+    </div>
   </section>
 
   <section class="panel" id="result" hidden>
@@ -659,7 +741,12 @@
     </div>
 
     <div id="copyStatus" aria-live="polite"></div>
-    <p class="hint" style="margin-top:0;margin-bottom:12px;">Use the ✱ / ● buttons on Host, Username, and Password to choose what stays masked in the card, text, and PNG image.</p>
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button id="maskAllBtn" class="mini-btn" type="button">Mask All</button>
+      </div>
+      <span id="checkedStamp" class="checked-stamp"></span>
+    </div>
 
     <div class="card-frame" id="cardFrame">
       <div id="cardHeader" class="card-header">
@@ -676,7 +763,7 @@
           </div>
           <p class="card-footer-note">Know someone who'd enjoy it? Share the invite and earn credit toward your next renewal.</p>
         </div>
-        <canvas id="qrPreview" width="296" height="296" aria-label="Discord invite QR code"></canvas>
+        <canvas id="qrPreview" width="296" height="296" aria-label="Discord invite QR code"></canvas><div id="qrFallback" class="qr-fallback" hidden>QR unavailable offline. Use the invite link.</div>
       </div>
     </div>
     <canvas id="card" width="1280" height="1280" hidden></canvas>
@@ -690,6 +777,7 @@ const TZ_STORAGE_KEY = 'f404_user_tz_v1';
 const SESSION_KEY = 'f404_recent_checks_v1';
 const REQUEST_TIMEOUT_MS = 12000;
 const DISCORD_INVITE_URL = 'https://discord.gg/Hgect9NTZ2';
+let lastCheckedAt = null;
 
 function makeQrMatrix(text) {
   if (typeof qrcode !== 'function') return null;
@@ -732,13 +820,21 @@ function drawQrOnCanvas(ctx, qrMatrix, x, y, size, quietModules = 2) {
 
 function renderQrPreview() {
   const qrCanvas = $('qrPreview');
+  const qrFallback = $('qrFallback');
   if (!qrCanvas) return;
   const labelEl = $('qrUrlLabel');
   if (labelEl) labelEl.textContent = DISCORD_INVITE_URL;
   const ctx = qrCanvas.getContext('2d');
   ctx.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
   const matrix = makeQrMatrix(DISCORD_INVITE_URL);
-  if (matrix) drawQrOnCanvas(ctx, matrix, 0, 0, qrCanvas.width, 2);
+  if (matrix) {
+    qrCanvas.hidden = false;
+    if (qrFallback) qrFallback.hidden = true;
+    drawQrOnCanvas(ctx, matrix, 0, 0, qrCanvas.width, 2);
+  } else {
+    qrCanvas.hidden = true;
+    if (qrFallback) qrFallback.hidden = false;
+  }
 }
 
 const COMMON_TZS = [
@@ -1313,6 +1409,7 @@ $('check').onclick = async () => {
       expiry: fmtDate(expSec),
       expSec: Number.isFinite(expSec) && expSec > 0 ? expSec : null
     };
+    lastCheckedAt = Math.floor(Date.now() / 1000);
     saveRecent({ host: resolvedHost, username, password });
     render();
     $('busy').textContent = resolvedHost !== host
@@ -1374,6 +1471,13 @@ function render() {
       else if (st === 'trial' || st.startsWith('expiring')) val.classList.add('status-trial');
       else if (st === 'expired') val.classList.add('status-danger');
     }
+    if (k === 'connections') {
+      const a = Number(account.active), m = Number(account.max);
+      if (Number.isFinite(a) && Number.isFinite(m) && m > 0 && a >= m) {
+        val.classList.add('conn-full');
+        val.title = 'All connections are currently in use';
+      }
+    }
     right.append(val);
 
     if (k === 'expiry' && account.expSec) {
@@ -1404,6 +1508,13 @@ function render() {
     $('resultRows').append(row);
   });
 
+  const allMasked = maskedState.host && maskedState.username && maskedState.password;
+  if ($('maskAllBtn')) $('maskAllBtn').textContent = allMasked ? 'Unmask All' : 'Mask All';
+  if ($('checkedStamp')) {
+    $('checkedStamp').textContent = lastCheckedAt
+      ? `Checked ${new Intl.DateTimeFormat('en-US', { timeZone: activeTz, hour: 'numeric', minute: '2-digit' }).format(new Date(lastCheckedAt * 1000))}`
+      : '';
+  }
   $('addCalBtn').hidden = !account.expSec;
   $('result').hidden = false;
   renderQrPreview();
@@ -1573,13 +1684,12 @@ function drawCard() {
 
 function buildSummaryText() {
   const brand = detectCopyBrand(account.host);
-  const boldFields = new Set(['status', 'expiry']);
   const body = rows.map(([k, l]) => {
     const v = displayVal(k);
     const extra = (k === 'expiry' && account.expSec) ? ` (${countdownLabel(account.expSec)})` : '';
-    return `${l}: ${boldFields.has(k) ? `**${v}**` : v}${extra}`;
+    return `${l}: ${v}${extra}`;
   }).join('\n');
-  return `**${brand}**\n${body}`;
+  return `${brand}\n${body}`;
 }
 
 function downloadCardPng() {
@@ -1733,14 +1843,32 @@ $('clear').onclick = () => {
   lastRawInfo = null;
 };
 
-$('copyDiscordBtn').onclick = async () => {
+async function copyInviteLink() {
   try {
     await navigator.clipboard.writeText(DISCORD_INVITE_URL);
     showToast('Discord invite copied.');
   } catch {
     showToast('Could not copy invite link.', 2600, 'error');
   }
+}
+$('copyDiscordBtn').onclick = copyInviteLink;
+$('copyDiscordTopBtn').onclick = copyInviteLink;
+
+$('maskAllBtn').onclick = () => {
+  const allMasked = maskedState.host && maskedState.username && maskedState.password;
+  const next = !allMasked;
+  maskedState.host = next;
+  maskedState.username = next;
+  maskedState.password = next;
+  render();
 };
+
+$('m3u').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    $('check').click();
+  }
+});
 
 initTimezoneSelect();
 renderRecent();
