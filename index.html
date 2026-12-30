@@ -1662,28 +1662,44 @@ function drawCard() {
   ctx.stroke();
 
   const qrSize = footerH - 28;
-  const qrX = w - pad - 18 - qrSize;
-  const qrY = footerTop + 14;
-  const textMaxW = qrX - (pad + 32) - 24;
+  const qrY = footerTop + (footerH - qrSize) / 2;
+  const textLeft = pad + 36;
 
+  // Measure the three text lines so we can center the QR in the remaining space to the right
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = accent;
   ctx.font = `800 38px ${fontFamily}`;
-  ctx.fillText('INVITE FRIENDS & FAMILY', pad + 32, footerTop + 62);
+  const titleW = ctx.measureText('INVITE FRIENDS & FAMILY').width;
 
-  ctx.fillStyle = '#fcfaf3';
+  const maxAllowedTextW = (w - pad - 24 - qrSize - 24) - textLeft;
   let urlSize = 36;
   ctx.font = `700 ${urlSize}px ${monoFamily}`;
-  while (urlSize > 22 && ctx.measureText(DISCORD_INVITE_URL).width > textMaxW) {
+  while (urlSize > 22 && ctx.measureText(DISCORD_INVITE_URL).width > maxAllowedTextW) {
     urlSize -= 2;
     ctx.font = `700 ${urlSize}px ${monoFamily}`;
   }
-  ctx.fillText(DISCORD_INVITE_URL, pad + 32, footerTop + 126);
+  const urlW = ctx.measureText(DISCORD_INVITE_URL).width;
+
+  ctx.font = `600 24px ${fontFamily}`;
+  const noteW = ctx.measureText('Earn credit toward your next renewal').width;
+
+  const textRight = textLeft + Math.max(titleW, urlW, noteW);
+  const spaceRight = w - pad;
+  const centeredQrX = Math.round(textRight + (spaceRight - textRight - qrSize) / 2);
+  const qrX = Math.min(w - pad - 18 - qrSize, Math.max(textRight + 24, centeredQrX));
+
+  ctx.fillStyle = accent;
+  ctx.font = `800 38px ${fontFamily}`;
+  ctx.fillText('INVITE FRIENDS & FAMILY', textLeft, footerTop + 62);
+
+  ctx.fillStyle = '#fcfaf3';
+  ctx.font = `700 ${urlSize}px ${monoFamily}`;
+  ctx.fillText(DISCORD_INVITE_URL, textLeft, footerTop + 126);
 
   ctx.fillStyle = '#a4986c';
   ctx.font = `600 24px ${fontFamily}`;
-  ctx.fillText('Earn credit toward your next renewal', pad + 32, footerTop + 188);
+  ctx.fillText('Earn credit toward your next renewal', textLeft, footerTop + 188);
   const qrMatrix = makeQrMatrix(DISCORD_INVITE_URL);
   if (qrMatrix) {
     ctx.save();
