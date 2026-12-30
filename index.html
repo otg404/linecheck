@@ -51,11 +51,13 @@
   }
   h2 {
     margin: 0 0 12px;
-    font-size: 16px;
+    font-size: clamp(13px, 4.2vw, 16px);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent);
+    text-align: center;
+    white-space: nowrap;
   }
   .tabs {
     display: flex;
@@ -223,7 +225,7 @@
   }
   input:focus, textarea:focus, select:focus { border-color: var(--teal); }
   textarea {
-    min-height: 118px;
+    min-height: 160px;
     resize: vertical;
   }
   .grid {
@@ -631,6 +633,9 @@
   }
 
   @media (max-width: 640px) {
+    .row-right { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+    .row-value { flex: 1 1 140px; min-width: 112px; }
+    .countdown-pill { flex: 0 0 auto; }
     .grid { grid-template-columns: 1fr; }
     .tabs { flex-direction: column; border-radius: 14px; border-bottom-width: 1px; }
     .tab-btn.activeTab { border-radius: 10px; border-bottom-color: var(--line); }
@@ -662,7 +667,7 @@
 
     <div id="m3uMode" class="mode-box" role="tabpanel" aria-labelledby="tabM3u">
       <label for="m3u">Line details</label>
-      <textarea id="m3u" placeholder="Just copy and paste the entire line info message we sent you as-is (extra notes and all, no need to edit anything out)."></textarea>
+      <textarea id="m3u" placeholder="Just copy pasta 🍝 the entire line info message we sent you as-is (extra notes and all, no need to edit anything out)."></textarea>
     </div>
 
     <div id="fieldsMode" class="mode-box" role="tabpanel" aria-labelledby="tabFields" hidden>
