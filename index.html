@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>404FOUND Line Check</title>
+<title>404FOUND Line Checker</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -51,13 +53,25 @@
   }
   h2 {
     margin: 0 0 12px;
-    font-size: clamp(13px, 4.2vw, 16px);
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-size: clamp(14px, 4.3vw, 22px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent);
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     white-space: nowrap;
+  }
+  .site-logo {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
   }
   .tabs {
     display: flex;
@@ -404,6 +418,10 @@
     gap: 8px;
     min-width: 0;
   }
+  .row-right:has(.countdown-pill) {
+    justify-content: flex-start;
+    gap: 14px;
+  }
   .row-value {
     font-family: var(--font-mono);
     font-weight: 700;
@@ -416,12 +434,12 @@
   .status-danger { color: var(--danger); }
   .countdown-pill {
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.03em;
-    padding: 3px 9px;
+    padding: 4px 12px;
     border-radius: 999px;
-    border: 1px solid currentColor;
+    border: 1.5px solid currentColor;
     white-space: nowrap;
   }
   .mask-toggle {
@@ -633,9 +651,12 @@
   }
 
   @media (max-width: 640px) {
+    h2 { font-size: clamp(13px, 4.2vw, 17px); letter-spacing: 0.07em; gap: 7px; }
+    .site-logo { width: 22px; height: 22px; flex-basis: 22px; border-radius: 6px; }
     .row-right { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+    .row-right:has(.countdown-pill) { gap: 6px; }
     .row-value { flex: 1 1 140px; min-width: 112px; }
-    .countdown-pill { flex: 0 0 auto; }
+    .countdown-pill { flex: 0 0 auto; font-size: 11px; padding: 3px 9px; border-width: 1px; }
     .grid { grid-template-columns: 1fr; }
     .tabs { flex-direction: column; border-radius: 14px; border-bottom-width: 1px; }
     .tab-btn.activeTab { border-radius: 10px; border-bottom-color: var(--line); }
@@ -652,7 +673,10 @@
 <body>
 <main>
   <section class="panel">
-    <h2>404FOUND Line Check</h2>
+    <h2>
+      <img class="site-logo" src="favicon.png" alt="404 FOUND TV logo" onerror="this.hidden=true">
+      <span>404FOUND Line Checker</span>
+    </h2>
 
     <div class="tabs" role="tablist" aria-label="Input method">
       <button id="tabM3u" class="tab-btn activeTab" type="button" role="tab" aria-selected="true" aria-controls="m3uMode">
@@ -1608,7 +1632,6 @@ function drawCard() {
           ? danger
           : '#ffffff';
 
-    // Allow long values (like Host URLs) to shift left into unused label space while keeping a safe gap from this row's label.
     const labelRight = labelX + (labelWidths.get(k) || maxLabelW);
     const minValueX = Math.ceil(labelRight + minGap);
     let valueX = defaultValueX;
@@ -1656,7 +1679,6 @@ function drawCard() {
   ctx.stroke();
   ctx.restore();
 
-  // Discord invite QR footer
   const footerTop = bodyTop + bodyH + gap;
   ctx.fillStyle = bg;
   ctx.strokeStyle = line;
@@ -1670,7 +1692,6 @@ function drawCard() {
   const qrY = footerTop + (footerH - qrSize) / 2;
   const textLeft = pad + 36;
 
-  // Measure the three text lines so we can center the QR in the remaining space to the right
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = accent;
@@ -1846,7 +1867,7 @@ $('calIcs').onclick = () => {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//404FOUND//Line Check//EN',
+    'PRODID:-//404FOUND//Line Checker//EN',
     'BEGIN:VEVENT',
     `UID:${Date.now()}@404found-status`,
     `DTSTART;VALUE=DATE:${s}`,
